@@ -1,0 +1,87 @@
+services:
+  r1-core:
+    build: ./router
+    container_name: r1-core
+    hostname: r1-core
+    environment:
+      - ROUTER_HOSTNAME=r1-core
+      - ROUTER_ID=10.255.255.1
+    ports:
+      - "127.0.0.1:2201:22"
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+      - SYS_ADMIN
+    sysctls:
+      - net.ipv4.ip_forward=1
+    networks:
+      netvault-net:
+        ipv4_address: 172.30.0.11
+    restart: unless-stopped
+
+  r2-branch-a:
+    build: ./router
+    container_name: r2-branch-a
+    hostname: r2-branch-a
+    environment:
+      - ROUTER_HOSTNAME=r2-branch-a
+      - ROUTER_ID=10.255.255.2
+    ports:
+      - "127.0.0.1:2202:22"
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+      - SYS_ADMIN
+    sysctls:
+      - net.ipv4.ip_forward=1
+    networks:
+      netvault-net:
+        ipv4_address: 172.30.0.12
+    restart: unless-stopped
+
+  r3-branch-b:
+    build: ./router
+    container_name: r3-branch-b
+    hostname: r3-branch-b
+    environment:
+      - ROUTER_HOSTNAME=r3-branch-b
+      - ROUTER_ID=10.255.255.3
+    ports:
+      - "127.0.0.1:2203:22"
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+      - SYS_ADMIN
+    sysctls:
+      - net.ipv4.ip_forward=1
+    networks:
+      netvault-net:
+        ipv4_address: 172.30.0.13
+    restart: unless-stopped
+
+  gitea:
+    image: gitea/gitea:latest
+    container_name: netvault-gitea
+    hostname: netvault-gitea
+    environment:
+      - USER_UID=1000
+      - USER_GID=1000
+    ports:
+      - "127.0.0.1:3000:3000"
+      - "127.0.0.1:2222:22"
+    volumes:
+      - gitea-data:/data
+    networks:
+      netvault-net:
+        ipv4_address: 172.30.0.20
+    restart: unless-stopped
+
+networks:
+  netvault-net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
+
+volumes:
+  gitea-data:

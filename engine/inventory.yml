@@ -1,0 +1,10 @@
+routers:
+  - name: r1-core
+    host: 127.0.0.1
+    port: 2201
+  - name: r2-branch-a
+    host: 127.0.0.1
+    port: 2202
+  - name: r3-branch-b
+    host: 127.0.0.1
+    port: 2203
